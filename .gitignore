@@ -1,22 +1,37 @@
-## Ignore Atmel Studio temporary files and build results
-# https://www.microchip.com/mplab/avr-support/atmel-studio-7
-
-# Atmel Studio is powered by an older version of Visual Studio,
-# so most of the project and solution files are the same as VS files,
-# only prefixed by an `at`.
-
-#Build Directories
+# ---------- 编译产物 / Build outputs ----------
 [Dd]ebug/
 [Rr]elease/
-
-#Build Results
+build/
 *.o
 *.d
-*.eep
+*.su
 *.elf
+*.axf
+*.bin
 *.hex
 *.map
-*.srec
+*.lst
+*.list
 
-#User Specific Files
-*.atsuo
+# STM32CubeIDE / Eclipse
+.metadata/
+*.launch.bak
+
+# Keil MDK
+Objects/
+Listings/
+*.uvguix.*
+*.uvoptx
+*.dep
+*.crf
+
+# ---------- 系统和编辑器临时文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.swp
+
+# ---------- 第三方参考资料：只留在本地，不进仓库 ----------
+# 参考套件、公司代码、课程手册等放在 reference/ 下
+reference/

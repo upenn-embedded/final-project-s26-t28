@@ -1,0 +1,168 @@
+<?xml version="1.0"?>
+<svg width="1500" height="1080" xmlns="http://www.w3.org/2000/svg" xmlns:html="http://www.w3.org/1999/xhtml" xmlns:svg="http://www.w3.org/2000/svg">
+ <FONT _mstmutation="1">
+  <title _mstMutation="1">Quadruped Cyber-Pet — Four-Corner Chassis Concept</title>
+  <desc _mstMutation="1">Front three-quarter view with one two-joint leg at each of the four chassis corners. Includes top-view mounting reference. Editable vector concept, not to scale.</desc>
+  <defs _mstMutation="1">
+   <style>text{font-family:Arial,Helvetica,sans-serif;fill:#22384b}.heading{font-size:30px;font-weight:700}.label{font-size:20px;font-weight:700}.note{font-size:16px;fill:#62768a}.edge{stroke:#263e52;stroke-width:3;stroke-linejoin:round}.link{fill:none;stroke:#159fd4;stroke-width:28;stroke-linecap:round;stroke-linejoin:round}.linkEdge{fill:none;stroke:#176283;stroke-width:34;stroke-linecap:round;stroke-linejoin:round}.leader{fill:none;stroke:#8193a4;stroke-width:1.8}.joint{fill:#dae7ef;stroke:#244157;stroke-width:3}.servo{fill:#263d50;stroke:#122c40;stroke-width:2}.tag{font-size:15px;font-weight:bold;fill:white}</style>
+   <marker id="arrow" markerHeight="8" markerWidth="8" orient="auto" refX="7" refY="4">
+    <path d="m0,0l8,4l-8,4l0,-8z" fill="#8193a4" id="svg_1"/>
+   </marker>
+  </defs>
+ </FONT>
+ <!-- The four mounting corners are A(500,420), B(800,340), C(1000,470), D(700,550). Front is edge A-D. -->
+ <!-- Far-side legs are drawn first; their upper portions are naturally occluded by the chassis. -->
+ <!-- Near-side front legs attach to the two ends of the front edge, not the center of a panel. -->
+ <!-- Top-view inset removes ambiguity about the four mounting points. -->
+ <g class="layer">
+  <title _mstHash="437">Layer 1</title>
+  <rect fill="#f4f7fa" height="1080" id="svg_2" width="1500"/>
+  <rect fill="white" height="1020" id="svg_3" rx="20" stroke="#dce5ed" width="1440" x="30" y="30"/>
+  <text _mstHash="436" class="heading" id="svg_4" transform="matrix(1 0 0 1 0 0)" x="75" y="88">Quadruped Cyber-Pet</text>
+  <text _mstHash="435" class="note" id="svg_5" style="cursor: move;" transform="matrix(1 0 0 1 0 0) matrix(1 0 0 1 0 0)" x="75" y="120">DESIGN SKETCH 01 / OVERALL APPEARANCE</text>
+  <text _mstHash="434" class="note" id="svg_6" text-anchor="end" x="1420" y="88">Front three-quarter view</text>
+  <ellipse cx="756" cy="797" fill="#eaf0f5" id="svg_7" rx="380" ry="47"/>
+  <g id="leg-B-rear-left">
+   <rect class="servo" height="53" id="svg_8" rx="7" width="48" x="777" y="383"/>
+   <path class="linkEdge" d="m800,414l46,126l-29,151" id="svg_9"/>
+   <path class="link" d="m800,414l46,126l-29,151" id="svg_10"/>
+   <circle class="joint" cx="800" cy="414" id="svg_11" r="17"/>
+   <circle class="joint" cx="846" cy="540" id="svg_12" r="20"/>
+   <circle cx="846" cy="540" fill="#576f84" id="svg_13" r="7"/>
+   <rect fill="#263d50" height="18" id="svg_14" rx="8" width="45" x="795" y="684"/>
+  </g>
+  <g id="leg-C-rear-right">
+   <rect class="servo" height="53" id="svg_15" rx="7" width="48" x="977" y="513"/>
+   <path class="linkEdge" d="m1000,544l70,109l41,137" id="svg_16"/>
+   <path class="link" d="m1000,544l70,109l41,137" id="svg_17"/>
+   <circle class="joint" cx="1000" cy="544" id="svg_18" r="17"/>
+   <circle class="joint" cx="1070" cy="653" id="svg_19" r="20"/>
+   <circle cx="1070" cy="653" fill="#576f84" id="svg_20" r="7"/>
+   <rect fill="#263d50" height="18" id="svg_21" rx="8" width="45" x="1090" y="783"/>
+  </g>
+  <g id="lower-chassis">
+   <path class="edge" d="m500,510l300,-80l200,130l-300,80l-200,-130z" fill="#607c91" id="svg_22"/>
+   <path class="edge" d="m500,510l200,130l0,19l-200,-130l0,-19z" fill="#293f52" id="svg_23"/>
+   <path class="edge" d="m700,640l300,-80l0,19l-300,80l0,-19z" fill="#425e74" id="svg_24"/>
+  </g>
+  <g id="internal-electronics">
+   <path class="edge" d="m551,509l130,-35l73,47l-130,35l-73,-47z" fill="#388a72" id="svg_25"/>
+   <path d="m600,508l53,-14l32,21l-54,14l-31,-21z" fill="#263d50" id="svg_26"/>
+   <path class="edge" d="m749,526l124,-33l66,43l-124,33l-66,-43z" fill="#97ad7c" id="svg_27"/>
+   <path class="edge" d="m815,569l124,-33l0,36l-124,33l0,-36z" fill="#7c9363" id="svg_28"/>
+   <path class="edge" d="m749,526l66,43l0,36l-66,-43l0,-36z" fill="#5e7748" id="svg_29"/>
+   <path d="m784,516l24,-6l65,43l-24,7l-65,-44z" fill="#263d50" id="svg_30"/>
+   <path d="m596,531c-65,33 24,76 88,16" fill="none" id="svg_31" stroke="#d8913c" stroke-width="5"/>
+   <path d="m793,566c-51,42 -68,-22 -94,-34" fill="none" id="svg_32" stroke="#be625e" stroke-width="5"/>
+  </g>
+  <g id="four-corner-standoffs" stroke="#72899c" stroke-width="10">
+   <path d="m500,420l0,90m300,-170l0,90m200,40l0,90m-300,-10l0,90" id="svg_33"/>
+  </g>
+  <g id="upper-chassis">
+   <path class="edge" d="m500,420l300,-80l200,130l-300,80l-200,-130z" fill="#edf3f7" id="svg_34"/>
+   <path class="edge" d="m500,420l200,130l0,23l-200,-130l0,-23z" fill="#c6d7e3" id="svg_35"/>
+   <path class="edge" d="m700,550l300,-80l0,23l-300,80l0,-23z" fill="#adc5d7" id="svg_36"/>
+   <path d="m544,420l77,-20l44,29l-77,20l-44,-29z" fill="#b9e5ed" id="svg_37" stroke="#3098ae" stroke-dasharray="5 4" stroke-width="2"/>
+   <path d="m853,421l67,44l-67,18l-67,-44l67,-18z" fill="#b9e5ed" id="svg_38" stroke="#3098ae" stroke-dasharray="5 4" stroke-width="2"/>
+  </g>
+  <g id="launcher">
+   <path class="edge" d="m687,379l105,-28l63,41l-105,28l-63,-41z" fill="#6f889b" id="svg_39"/>
+   <path class="edge" d="m750,420l105,-28l0,27l-105,28l0,-27z" fill="#506d83" id="svg_40"/>
+   <path class="edge" d="m687,379l63,41l0,27l-63,-41l0,-27z" fill="#344f64" id="svg_41"/>
+   <g fill="#f3c86c" id="svg_42" stroke="#98773e" stroke-width="2">
+    <ellipse cx="774" cy="372" id="svg_43" rx="43" ry="17"/>
+    <ellipse cx="774" cy="361" id="svg_44" rx="43" ry="17"/>
+    <ellipse cx="774" cy="350" id="svg_45" rx="43" ry="17"/>
+    <ellipse cx="774" cy="339" id="svg_46" rx="43" ry="17"/>
+    <ellipse cx="774" cy="328" id="svg_47" rx="43" ry="17"/>
+   </g>
+   <path d="m729,324l0,61m90,-61l0,61" id="svg_48" stroke="#506d83" stroke-width="6"/>
+   <path class="edge" d="m694,391l-54,-35l-26,7l69,48l11,-20z" fill="#263d50" id="svg_49"/>
+   <path class="leader" d="m639,343l-62,-40" id="svg_50" marker-end="url(#arrow)"/>
+   <text _mstHash="433" class="note" id="svg_51" x="501" y="291">Launch direction</text>
+  </g>
+  <g id="front-face">
+   <path class="edge" d="m557,470l83,54l0,80l-83,-54l0,-80z" fill="#263d50" id="svg_52"/>
+   <path d="m565,486l67,44l0,57l-67,-44l0,-57z" fill="#073041" id="svg_53" stroke="#68adbe" stroke-width="2"/>
+   <g fill="none" id="svg_54" stroke="#50e4ef" stroke-linecap="round" stroke-width="4">
+    <path d="m578,513l0,10m38,14l0,10m-30,-11q12,20 23,15" id="svg_55"/>
+   </g>
+   <path class="edge" d="m649,534l33,22l0,23l-33,-22l0,-23z" fill="#263d50" id="svg_56"/>
+   <circle cx="665" cy="554" fill="#87b1c5" id="svg_57" r="6"/>
+  </g>
+  <g id="leg-A-front-left">
+   <rect class="servo" height="53" id="svg_58" rx="7" width="48" x="476" y="463"/>
+   <path class="linkEdge" d="m500,494l-75,112l-25,153" id="svg_59"/>
+   <path class="link" d="m500,494l-75,112l-25,153" id="svg_60"/>
+   <circle class="joint" cx="500" cy="494" id="svg_61" r="17"/>
+   <circle class="joint" cx="425" cy="606" id="svg_62" r="20"/>
+   <circle cx="425" cy="606" fill="#576f84" id="svg_63" r="7"/>
+   <rect fill="#263d50" height="18" id="svg_64" rx="8" width="45" x="378" y="752"/>
+  </g>
+  <g id="leg-D-front-right">
+   <rect class="servo" height="53" id="svg_65" rx="7" width="48" x="676" y="593"/>
+   <path class="linkEdge" d="m700,624l59,104l-29,151" id="svg_66"/>
+   <path class="link" d="m700,624l59,104l-29,151" id="svg_67"/>
+   <circle class="joint" cx="700" cy="624" id="svg_68" r="17"/>
+   <circle class="joint" cx="759" cy="728" id="svg_69" r="20"/>
+   <circle cx="759" cy="728" fill="#576f84" id="svg_70" r="7"/>
+   <rect fill="#263d50" height="18" id="svg_71" rx="8" width="45" x="708" y="872"/>
+  </g>
+  <g id="corner-identifiers" transform="matrix(1 0 0 1 0 0)">
+   <g fill="#157aa3" id="svg_72" stroke="white" stroke-width="2" transform="matrix(1 0 0 1 0 0)"/>
+  </g>
+  <g id="antenna">
+   <path d="m945,452l38,-131" id="svg_82" stroke="#263d50" stroke-linecap="round" stroke-width="5"/>
+  </g>
+  <g id="labels">
+   <text _mstHash="415" class="label" id="svg_83" x="80" y="226">Disc launcher</text>
+   <text _mstHash="416" class="note" id="svg_84" x="80" y="252">5-disc magazine / Servo + spring</text>
+   <path class="leader" d="m335,239l56,0l344,117" id="svg_85"/>
+   <text _mstHash="417" class="label" id="svg_86" x="80" y="393">Open two-deck chassis</text>
+   <text _mstHash="418" class="note" id="svg_87" x="80" y="419">Electronics above the lower deck</text>
+   <path class="leader" d="m350,406l50,0l149,81" id="svg_88"/>
+   <text _mstHash="419" class="label" id="svg_89" x="80" y="568">Front-facing interfaces</text>
+   <text _mstHash="420" class="note" id="svg_90" x="80" y="594">OLED face + VL53L4CD ToF sensor</text>
+   <path class="leader" d="m350,581l112,0l115,-40" id="svg_91"/>
+   <text _mstHash="421" class="label" id="svg_92" x="80" y="740">Two joints per leg</text>
+   <text _mstHash="422" class="note" id="svg_93" x="80" y="766">Hip + knee / 8 actuated joints total</text>
+   <path class="leader" d="m350,749l31,0l40,-136" id="svg_94"/>
+   <text _mstHash="423" class="label" id="svg_95" x="1125" y="325">Wireless antenna</text>
+   <text _mstHash="424" class="note" id="svg_96" x="1125" y="351">RFM69 radio link</text>
+   <path class="leader" d="m1105,337l-75,0l-50,-3" id="svg_97"/>
+   <text _mstHash="425" class="label" id="svg_98" x="1125" y="466">Two touch zones</text>
+   <text _mstHash="426" class="note" id="svg_99" x="1125" y="492">Copper electrodes + MPR121</text>
+   <path class="leader" d="m1105,478l-57,0l-185,-19" id="svg_100"/>
+   <text _mstHash="427" class="label" id="svg_101" x="1125" y="596">Low battery placement</text>
+   <text _mstHash="428" class="note" id="svg_102" x="1125" y="622">4 × AA NiMH / Near body center</text>
+   <path class="leader" d="m1105,609l-76,0l-154,-50" id="svg_103"/>
+  </g>
+  <g id="top-view-inset">
+   <rect fill="#f6f9fb" height="230" id="svg_104" rx="12" stroke="#dce5ed" width="340" x="1080" y="687"/>
+   <text _mstHash="408" class="label" font-size="17" id="svg_105" x="1100" y="716">Leg mounting / Top view</text>
+   <rect fill="#e1ebf2" height="103" id="svg_106" rx="3" stroke="#526e83" stroke-width="2" width="160" x="1160" y="752"/>
+   <g id="svg_107" stroke="#159fd4" stroke-width="9">
+    <path d="m1160,752l-28,-17m188,17l28,-17m-188,120l-28,17m188,-17l28,17" id="svg_108"/>
+   </g>
+   <g fill="#157aa3" id="svg_109">
+    <circle cx="1160" cy="752" id="svg_110" r="10"/>
+    <circle cx="1320" cy="752" id="svg_111" r="10"/>
+    <circle cx="1160" cy="855" id="svg_112" r="10"/>
+    <circle cx="1320" cy="855" id="svg_113" r="10"/>
+   </g>
+   <g font-size="15" font-weight="bold" id="svg_114">
+    <text _mstHash="409" id="svg_115" x="1141" y="741">B</text>
+    <text _mstHash="410" id="svg_116" x="1325" y="741">C</text>
+    <text _mstHash="411" id="svg_117" x="1140" y="880">A</text>
+    <text _mstHash="412" id="svg_118" x="1325" y="880">D</text>
+   </g>
+   <text _mstHash="413" class="note" id="svg_119" text-anchor="middle" x="1240" y="792">BODY</text>
+   <path class="leader" d="m1240,816l0,55" id="svg_120" marker-end="url(#arrow)"/>
+   <text _mstHash="414" class="note" id="svg_121" text-anchor="middle" x="1240" y="900">FRONT (OLED + ToF)</text>
+  </g>
+  <path d="m75,945l1345,0" id="svg_122" stroke="#dce5ed"/>
+  <text _mstHash="407" class="note" id="svg_123" x="75" y="976">Mounting geometry: one leg at each chassis corner A–D; front edge A–D, rear edge B–C.</text>
+  <text _mstHash="406" class="note" id="svg_124" style="cursor: move;" transform="matrix(1 0 0 1 0 0)" x="75" y="1004">Concept only. Validate load, clearance and launcher mechanism. Remaining sensors and switches require detailed layout.</text>
+  <text _mstHash="405" class="note" id="svg_125" transform="matrix(1 0 0 1 0 0)" x="75" y="1030">Fabrication: 3D-printed brackets and platforms, screws and standoffs.</text>
+ </g>
+</svg>
