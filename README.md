@@ -1,120 +1,199 @@
-# Final Project
+# Quadruped Cyber-Pet
 
-**Team Number:**
+ESE 5190 Smart Devices, Fall 2026, Final Project
 
-**Team Name:**
+**Team name / number:** DogX / Team 28
 
-| Team Member Name | Email Address       |
-|------------------|---------------------|
-| [Name 1]         | [Email 1]           |
-| [Name 2]         | [Email 2]           |
-| [Name 3]         | [Email 3]           |
+| Name | GitHub | Proposal sections |
+|---|---|---|
+| Zhenyu Liu | [Yuchen-10001](https://github.com/Yuchen-10001) | 3. System Block Diagram, 7. BOM, 8. Final Demo |
+| Tiebing Tang | [SimonTang02](https://github.com/SimonTang02) | 5. SRS, 6. HRS |
+| Jincheng Xie | xiejincheng2004-spec | 1. Abstract, 2. Motivation, 4. Design Sketches ,9. Sprint Planning |
 
-**GitHub Repository URL:**
+**Repository:** https://github.com/upenn-embedded/final-project-s26-t28
 
-**GitHub Pages Website URL:** [for final submission]*
+---
 
 ## Final Project Proposal
 
 ### 1. Abstract
 
+DogX is a four-legged robotic companion for indoor study breaks.
+It combines walking, touch and voice interaction, OLED expressions,
+and a five-disc launcher. An Xbox controller connects through an
+ESP32 Bluetooth receiver, while an STM32F401RE manages motion,
+sensors, and behavior.
+
 ### 2. Motivation
+
+We want to make study breaks more playful through a robot that
+users can guide, pet, and play with. The project gives us experience
+integrating embedded control, wireless communication, sensing,
+and mechanical design.
 
 ### 3. System Block Diagram
 
+*Owner: Zhenyu Liu*
+
+![System Block Diagram](docs/block_diagram.png)
+
+The robot is an 8-DoF quadruped (two joints per leg) controlled by an STM32F401RE on a NUCLEO-F401RE board. The diagram groups the blocks by function: locomotion, awareness, pet interaction, disc launcher and remote control. An Xbox Wireless Controller drives the robot over Bluetooth: an ESP32-WROOM-32 board pairs with the controller and forwards stick and button data to the NUCLEO over UART. All robot firmware is bare-metal, register-level C. Dashed blocks are optional.
+
+**Critical components and interfaces**
+
+| Function | Part | Interface | Role |
+|---|---|---|---|
+| Locomotion | LSM6DSO IMU | I2C1 + interrupt | Body posture, pat detection |
+| Locomotion | 8 × SG92R servo | PWM (TIM1, TIM3) | Legs |
+| Awareness | Photoresistor | ADC1 (analog) | Sleep / wake |
+| Awareness | VL53L4CD distance sensor | I2C1 + interrupt | Obstacle detection |
+| Pet interaction | MPR121 touch controller | I2C1 + interrupt | Stroke detection |
+| Pet interaction | SEN0539 voice module | I2C1 | Offline voice commands |
+| Pet interaction | SSD1306 OLED | SPI1 + DMA | Facial expressions |
+| Pet interaction | Piezo buzzer | PWM (TIM5) | Sounds |
+| Disc launcher | SG92R servo + spring | PWM (TIM2) | Fires one disc |
+| Remote control | ESP32-WROOM-32 | USART1 | Bluetooth bridge to the Xbox controller |
+| Power | Battery divider | ADC1 | Low-battery cutoff |
+| *Optional* | HuskyLens camera | USART6 | Recognize people |
+| *Optional* | 3 × IR receiver | GPIO + EXTI | Find the beacon |
+
+**Power**
+
+- 2S Li-ion pack (7.2 V nominal, 3.25 Ah) with a built-in protection circuit (PCM), through a switch and a 5 A slow-blow fuse. As approved by the teaching team, all team members will complete the EHRS battery safety training before using it. The pack is charged off the robot with an 8.4 V 2S charger.
+- Three regulators run from the battery: a 5 V 3 A UBEC for the nine servos (with 1000 µF bulk capacitors), a 5 V MPM3610 for the NUCLEO (E5V) and ESP32, and a 3.3 V MPM3610 for the sensors and OLED. The servos have their own regulator so their current spikes stay off the logic supply.
+- A 100k / 47k divider feeds the battery voltage to ADC1. Firmware warns at 7.0 V and sits the robot down at 6.6 V (3.3 V per cell); the PCM is the hardware backstop. All grounds meet at one point. Estimated runtime is about 75 minutes (power budget in `docs/BOM.xlsx`).
+
+---
+
 ### 4. Design Sketches
+
+*Owner: Jincheng Xie*
+
+#### 4.1 Overall Appearance
+
+The robot has four corner-mounted legs with two joints per leg.
+An OLED face and distance sensor sit at the front, while the
+upper deck carries two touch zones and a disc launcher.
+
+![Overall appearance](<4.outlook/01 overallappearance.png>)
+
+#### 4.2 Internal Layout
+
+The two-deck chassis separates the launcher from the electronics.
+The battery sits low and near the center. The frame uses
+3D-printed parts, screws, and standoffs, with a removable top
+deck for access.
+
+![Internal layout](4.outlook/02-internal-layout.png)
+
+#### 4.3 Disc Launcher
+
+A vertical feeder holds five discs. A servo cocks and releases
+a spring-driven pusher to launch the bottom disc, then repeats
+the cycle for the next disc.
+
+![Disc launcher](4.outlook/03-launcher-concept.png)
+
+#### 4.4 Xbox Controller and ESP32
+
+An Xbox controller sends stick and button inputs over Bluetooth
+to an ESP32 on the robot. The ESP32 forwards commands to the
+STM32F401RE over UART. The left stick controls movement, while
+buttons select modes and actions. LB arms the launcher, and a
+new RB press fires it. Losing the connection stops movement
+and disarms the launcher.
+
+![Xbox controller and ESP32](4.outlook/xbox-esp32-controller-centered.svg)
 
 ### 5. Software Requirements Specification (SRS)
 
-**5.1 Definitions, Abbreviations**
+*Owner: Tiebing Tang*
 
-Here, you will define any special terms, acronyms, or abbreviations you plan to use for hardware
+Core MVP functions and proposed tests; all validation is pending.
 
-**5.2 Functionality**
-
-| ID     | Description                                                                                                                                                                                                              |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| SRS-01 | The IMU 3-axis acceleration will be measured with 16-bit depth every 100 milliseconds +/-10 milliseconds                                                                                                                 |
-| SRS-02 | The distance sensor shall operate and report values at least every .5 seconds.                                                                                                                                           |
-| SRS-03 | Upon non-nominal distance detected (i.e., the trap mechanism has changed at least 10 cm from the nominal range), the system shall be able to detect the change and alert the user in a timely manner (within 5 seconds). |
-| SRS-04 | Upon a request from the user, the system shall get an image from the internal camera and upload the image to the user system within 10s.                                                                                 |
+| ID | Software requirement | Proposed test |
+|---|---|---|
+| **SRS-01** | The robot shall walk forward and backward, turn, perform basic poses, and adjust its posture using filtered IMU readings. | Demonstrate basic movements and compare raw and filtered IMU readings during gentle tilting. |
+| **SRS-02** | The robot shall follow Xbox controller inputs through the ESP32 bridge and stop movement and disarm the launcher when controller data is lost. | Operate the controller, then interrupt Bluetooth or UART and check stopping and reconnection. |
+| **SRS-03** | The robot shall warn with an expression and sound when it detects an obstacle, without stopping, and shall sit down and disable walking and launching on low battery. | Place an obstacle and lower the bench-supply voltage to check both responses. |
+| **SRS-04** | Voice and controller commands shall trigger sit, stand, and wave; strokes and taps shall produce different expressions and sounds. | Try voice commands, controller buttons, strokes, and taps and observe the responses. |
+| **SRS-05** | The robot shall lie down in darkness and stand awake when light returns, with matching expressions and no automatic walking. | Cover and uncover the light sensor and observe posture and expression changes. |
+| **SRS-06** | The robot shall launch one disc per armed controller request only while stationary. | Test normal firing and requests made while unarmed or moving. |
 
 ### 6. Hardware Requirements Specification (HRS)
 
-**6.1 Definitions, Abbreviations**
+*Owner: Tiebing Tang*
 
-Here, you will define any special terms, acronyms, or abbreviations you plan to use for hardware
+Hardware capabilities needed for the same core functions.
 
-**6.2 Functionality**
+| ID | Hardware requirement | Proposed test |
+|---|---|---|
+| **HRS-01** | The robot shall use independent hardware PWM to drive four two-joint legs and a servo-operated five-disc launcher. | Check servo signals and demonstrate standing, walking, and single-disc feeding with all hardware installed. |
+| **HRS-02** | The robot shall read ambient light and battery voltage through its ADC. | Change illumination and supply voltage and observe the corresponding ADC readings. |
+| **HRS-03** | I2C sensors shall provide posture, touch, voice-command, and front-distance inputs. | Tilt, touch, speak to, and approach the robot while checking sensor readings. |
+| **HRS-04** | The robot shall provide an OLED face and a buzzer for expressions, notifications, and warnings. | Trigger representative pet states and check the displayed expressions and sounds. |
+| **HRS-05** | An ESP32 shall pair with the Xbox controller over Bluetooth and forward its inputs to the NUCLEO over UART. | Pair the controller and check that stick and button actions reach the robot. |
+| **HRS-06** | A protected 2S Li-ion pack shall power the servos through a 5 V servo regulator and feed separate regulated supplies for the NUCLEO, ESP32, sensors, and display. | Operate the modules together and measure the power rails while checking for resets. |
 
-| ID     | Description                                                                                                                        |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- |
-| HRS-01 | A distance sensor shall be used for obstacle detection. The sensor shall detect obstacles at a maximum distance of at least 10 cm. |
-| HRS-02 | A noisemaker shall be inside the trap with a strength of at least 55 dB.                                                           |
-| HRS-03 | An electronic motor shall be used to reset the trap remotely and have a torque of 40 Nm in order to reset the trap mechanism.      |
-| HRS-04 | A camera sensor shall be used to capture images of the trap interior. The resolution shall be at least 480p.                       |
+[Validation tracker](docs/requirements_validation.csv)
 
 ### 7. Bill of Materials (BOM)
 
+*Owner: Zhenyu Liu*
 
-### 8. Final Demo Goals
+We checked every part against the course Peripherals Inventory first and use inventory parts where they fit.
 
+| Component | Part | Qty | Function | Source |
+|---|---|---|---|---|
+| Robot MCU | NUCLEO-F401RE | 1 | Runs all robot firmware | Owned |
+| Bluetooth bridge | ESP32-WROOM-32 dev board | 1 | Xbox controller to UART | Owned |
+| Game controller | Xbox Wireless Controller | 1 | Handheld control | Owned |
+| Servos | SG92R | 9 | 8 leg joints, 1 launcher | Order |
+| IMU | LSM6DSO | 1 | Posture, pat detection | Owned (Lab 3) |
+| Touch | MPR121 + copper tape | 1 | Stroke detection | Lab + order tape |
+| Voice | DFRobot SEN0539 | 1 | Offline voice commands | Order |
+| Distance | VL53L4CD | 1 | Obstacle detection | Lab |
+| Light sensor | Photoresistor | 1 | Sleep / wake (analog input) | Lab |
+| Display | SSD1306 OLED | 1 | Facial expressions | Lab |
+| Buzzer | Piezo buzzer | 1 | Sounds | Lab |
+| Launcher | Springs + 3D-printed parts | 1 set | Disc launcher | Order / print |
+| Battery | 2S Li-ion pack with PCM (7.2 V, 3.25 Ah) + 8.4 V 2S charger | 1 | Robot battery | Order |
+| Power | 5 V UBEC (servos), 5 V and 3.3 V MPM3610 regulators, switch, fuse, capacitors | 1 set | Regulated rails | Order / lab |
+| Optional | HuskyLens, IR receivers + beacon, INA219 | | Camera, beacon, current monitor | Order / lab |
+
+**Cost:** about $147 to order, about $3 under the ~$150 team budget. The battery and charger prices are estimates that we will confirm before ordering. Using the ESP32 as a Bluetooth bridge needs teaching-team approval.
+
+Full BOM: [ESE5190 F26 Final Project BOM, Team 28 DogX](https://docs.google.com/spreadsheets/d/1VCQRuTi0vgCBoJf31gi9lNMFTNGTjS-b_5yvWO85uvw/edit?gid=2071228825#gid=2071228825). Working copy with power budget: [docs/BOM.xlsx](docs/BOM.xlsx)
+
+### 8. Final Demo
+
+*Owner: Zhenyu Liu*
+
+The demo runs on a tabletop or floor area of about 1.5 m × 1 m. No outdoor space or wearable setup is needed.
+
+**Demo sequence**
+
+1. **Wake up:** uncover the light sensor; the robot stands up and shows an awake face.
+2. **Drive:** walk forward, backward and turn with the Xbox controller.
+3. **Obstacle:** place a box in front; the robot detects it and shows an alert face with a warning beep.
+4. **Interaction:** stroke the touch pads (happy), tap the body (annoyed), and give voice commands (sit, stand, wave).
+5. **Play:** park, arm the launcher (LB), and fire one disc (RB) toward a marked landing zone.
+6. **Sleep:** cover the light sensor; the robot lies down with a sleeping face.
+
+**Constraints and plans**
+
+- **Battery:** one charged pack runs about 75 minutes, which covers the 60-minute slot. We will charge it fully before the session and bring the charger.
+- **Battery safety:** the pack has a protection circuit, sits in a fire-resistant bag when not in use, is never charged unattended, and is retired if it swells.
+- **Noise:** voice recognition may struggle in a crowded room. We will speak close to the robot, and every voice action can also be triggered from the controller.
+- **Bluetooth:** pair the controller with the ESP32 before the session.
+- **Launcher safety:** fire only toward an empty, marked landing zone. Discs are light PLA.
+- **Spares:** a spare servo, and calibrated leg angles stored in firmware so a replaced servo can be re-zeroed quickly.
 
 ### 9. Sprint Planning
 
-| Milestone  | Functionality Achieved | Distribution of Work |
-| ---------- | ---------------------- | -------------------- |
-| Sprint #1  |                        |                      |
-| Sprint #2  |                        |                      |
-| MVP Demo   |                        |                      |
-| Final Demo |                        |                      |
-
-**This is the end of the Project Proposal section. The remaining sections will be filled out based on the milestone schedule.**
-
-## Sprint Review #1
-
-### Last week's progress
-
-### Current state of project
-
-### Next week's plan
-
-## Sprint Review #2
-
-### Last week's progress
-
-### Current state of project
-
-### Next week's plan
-
-## MVP Demo
-
-## Final Report
-
-Don't forget to make the GitHub pages public website!
-If you’ve never made a GitHub pages website before, you can follow this webpage (though, substitute your final project repository for the GitHub username one in the quickstart guide):  [https://docs.github.com/en/pages/quickstart](https://docs.github.com/en/pages/quickstart)
-
-### 1. Video
-
-### 2. Images
-
-### 3. Results
-
-#### 3.1 Software Requirements Specification (SRS) Results
-
-| ID     | Description                                                                                               | Validation Outcome                                                                          |
-| ------ | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| SRS-01 | The IMU 3-axis acceleration will be measured with 16-bit depth every 100 milliseconds +/-10 milliseconds. | Confirmed, logged output from the MCU is saved to "validation" folder in GitHub repository. |
-
-#### 3.2 Hardware Requirements Specification (HRS) Results
-
-| ID     | Description                                                                                                                        | Validation Outcome                                                                                                      |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| HRS-01 | A distance sensor shall be used for obstacle detection. The sensor shall detect obstacles at a maximum distance of at least 10 cm. | Confirmed, sensed obstacles up to 15cm. Video in "validation" folder, shows tape measure and logged output to terminal. |
-|        |                                                                                                                                    |                                                                                                                         |
-
-### 4. Conclusion
-
-
-## References
-
+| Milestone | Functionality Achieved | Distribution of Work |
+|---|---|---|
+| Sprint #1 | Assemble the frame, verify power, and achieve a stable stance. | Zhenyu: power and sensors; Jincheng: frame and legs; Tiebing: servo control. |
+| Sprint #2 | Implement walking, Xbox control, and basic interaction. | Zhenyu: interaction; Jincheng: ESP32–STM32 link; Tiebing: gait control. |
+| MVP Demo | Demonstrate remote walking, turning, and touch feedback. | All: integration and testing. |
+| Final Demo | Add disc launching and obstacle detection. Verify walking, command delivery, five launch cycles, and battery runtime. | Zhenyu: behavior; Jincheng: launcher; Tiebing: validation; all: final demo. |
