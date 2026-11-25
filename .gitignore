@@ -35,3 +35,7 @@ desktop.ini
 # ---------- 第三方参考资料：只留在本地，不进仓库 ----------
 # 参考套件、公司代码、课程手册等放在 reference/ 下
 reference/
+
+# Generated audio clips (may contain copyrighted audio, keep local only)
+robot/src/audio_song_data.c
+robot/src/audio_*_data.c

@@ -12,8 +12,8 @@
 //  5     PC7    TIM3_CH2   AF2   左后 膝
 //  6     PC8    TIM3_CH3   AF2   右后 髋
 //  7     PC9    TIM3_CH4   AF2   右后 膝
-//  8     PA15   TIM2_CH1   AF1   发射器 推送（feed）
-//  9     PB10   TIM2_CH3   AF1   发射器 释放（release）
+//  8     PB6    TIM4_CH1   AF2   coilgun 舵机
+//  9     PB7    TIM4_CH2   AF2   备用
 // AF 编号已按 ST 官方 STM32G474R 引脚数据核对。
 
 #ifndef PWM_H

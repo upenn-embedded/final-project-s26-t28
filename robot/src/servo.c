@@ -3,11 +3,12 @@
 #include "sys.h"
 #include "pwm.h"
 #include "servo.h"
+#include "debug.h"
 
 // SG92R：500 µs ~ 2500 µs 大约对应 0° ~ 180°，即 2000 µs / 1800（0.1°）= 10/9 µs 每 0.1°
 #define US_PER_DECI_NUM   10
 #define US_PER_DECI_DEN   9
-#define STAGGER_MS        80
+#define STAGGER_MS        150
 
 typedef struct {
     uint16_t center_us;   // 站立姿态时的脉宽（标定得到）
@@ -16,19 +17,22 @@ typedef struct {
     uint16_t max_us;
 } ServoCal;
 
-// ======== 标定表：组装后用标定模式测出来再改 ========
-// 现在是默认值：中位 1500 µs，左侧 +1、右侧 -1，限位 600~2400 µs。
+// ======== 标定表（2026-11-24 第二次实测，直接在站立姿态下标定）========
+// 站立姿态（角度 0）= 大腿斜 45° 朝四个角伸出、小腿竖直。下面的 center_us 就是这个姿态时的实测脉宽。
+// 上一版（2026-11-21）：1794 1420 1151 1463 1317 1524 1380 1519（舵盘重装后作废）
+// 方向 dir：髋 + = 脚往前，左侧 -1、右侧 +1（前后腿相同）；膝 + = 小腿往外上方收；实测 FL -1、FR +1、RL +1、RR -1（趴下时四条小腿都往外上方抬）。
+// 重新标定的方法：按 A 站立，按 Y 进标定模式，把每个关节调到站立位置，按 Y 退出时串口会打印 8 个脉宽，填到这里。
 static const ServoCal servo_cal[SERVO_COUNT] = {
-    {1500, +1, 600, 2400},   // FL_HIP
-    {1500, +1, 600, 2400},   // FL_KNEE
-    {1500, -1, 600, 2400},   // FR_HIP
-    {1500, -1, 600, 2400},   // FR_KNEE
-    {1500, +1, 600, 2400},   // RL_HIP
-    {1500, +1, 600, 2400},   // RL_KNEE
-    {1500, -1, 600, 2400},   // RR_HIP
-    {1500, -1, 600, 2400},   // RR_KNEE
-    {1500, +1, 600, 2400},   // FEED
-    {1500, +1, 600, 2400},   // RELEASE
+    {1316, -1, 600, 2400},   // FL_HIP
+    {1486, -1, 500, 2400},   // FL_KNEE（招手时要抬到最高，下限放到舵机极限 500 µs）
+    {1276, +1, 600, 2400},   // FR_HIP
+    {1519, +1, 600, 2400},   // FR_KNEE
+    {1234, -1, 600, 2400},   // RL_HIP
+    {1485, +1, 600, 2400},   // RL_KNEE
+    {1610, +1, 600, 2400},   // RR_HIP（11-24 换了新舵机后重新标定）
+    {1394, -1, 600, 2400},   // RR_KNEE
+    {1500, +1, 600, 2400},   // FEED（coilgun 舵机，未标定）
+    {1500, +1, 600, 2400},   // RELEASE（备用）
 };
 
 static const char *const servo_name[SERVO_COUNT] = {
@@ -226,11 +230,18 @@ ServoManager(void)
 {
     uint32_t now = SysMillis();
 
-    // 逐个上电：每 80 ms 打开一路
+    // 逐个上电：每 150 ms 打开一路
     if (stagger_next < SERVO_COUNT && now - stagger_t >= STAGGER_MS) {
         stagger_t = now;
         sv[stagger_next].enabled = 1;
         PwmOutputEnable(stagger_next, 1);
+        DebugPuts("[servo] enable #");
+        DebugPutInt(stagger_next);
+        DebugPuts(" ");
+        DebugPuts(ServoName(stagger_next));
+        DebugPuts(" t=");
+        DebugPutInt((int32_t) now);
+        DebugPuts(" ms\n");
         stagger_next++;
     }
 

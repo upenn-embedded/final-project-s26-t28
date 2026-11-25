@@ -1,4 +1,4 @@
-// pwm.c：TIM1 / TIM3 / TIM2 产生 50 Hz 舵机 PWM
+// pwm.c：TIM1 / TIM3 / TIM4 产生 50 Hz 舵机 PWM
 
 #include "stm32g4xx.h"
 #include "sys.h"
@@ -17,7 +17,7 @@ typedef struct {
 static const PwmChannel pwm_ch[PWM_CH_COUNT] = {
     {TIM1, 1, GPIOA, 8, 6},  {TIM1, 2, GPIOA, 9, 6}, {TIM1, 3, GPIOA, 10, 6}, {TIM1, 4, GPIOA, 11, 11},
     {TIM3, 1, GPIOC, 6, 2},  {TIM3, 2, GPIOC, 7, 2}, {TIM3, 3, GPIOC, 8, 2},  {TIM3, 4, GPIOC, 9, 2},
-    {TIM2, 1, GPIOA, 15, 1}, {TIM2, 3, GPIOB, 10, 1},
+    {TIM4, 1, GPIOB, 6, 2},  {TIM4, 2, GPIOB, 7, 2},
 };
 
 // 引脚设成普通输出并输出低电平：舵机收不到脉冲就不出力
@@ -43,7 +43,7 @@ PinSetup(const PwmChannel *c)
     *afr = (*afr & ~(0xFU << shift)) | ((uint32_t) c->af << shift);
     c->port->OTYPER &= ~(1U << c->pin);                  // 推挽
     c->port->OSPEEDR &= ~(3U << (c->pin * 2));           // 低速就够，边沿慢一点干扰小
-    c->port->PUPDR &= ~(3U << (c->pin * 2));             // 不上下拉（PA15 复位后默认上拉，这里去掉）
+    c->port->PUPDR &= ~(3U << (c->pin * 2));             // 不上下拉
     PinLow(c);
 }
 
@@ -83,12 +83,12 @@ PwmInit(void)
 {
     RCC->AHB2ENR |= RCC_AHB2ENR_GPIOAEN | RCC_AHB2ENR_GPIOBEN | RCC_AHB2ENR_GPIOCEN;
     RCC->APB2ENR |= RCC_APB2ENR_TIM1EN;
-    RCC->APB1ENR1 |= RCC_APB1ENR1_TIM2EN | RCC_APB1ENR1_TIM3EN;
+    RCC->APB1ENR1 |= RCC_APB1ENR1_TIM3EN | RCC_APB1ENR1_TIM4EN;
     (void) RCC->APB1ENR1;
 
     TimerSetup(TIM1);
-    TimerSetup(TIM2);
     TimerSetup(TIM3);
+    TimerSetup(TIM4);
 
     for (uint8_t i = 0; i < PWM_CH_COUNT; i++) {
         PinSetup(&pwm_ch[i]);
@@ -99,8 +99,8 @@ PwmInit(void)
     TIM1->BDTR |= TIM_BDTR_MOE;   // TIM1 是高级定时器，必须打开主输出，否则引脚没有波形
 
     TimerStart(TIM1);
-    TimerStart(TIM2);
     TimerStart(TIM3);
+    TimerStart(TIM4);
 }
 
 void

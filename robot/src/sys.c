@@ -54,6 +54,12 @@ ClockInit(void)
 void
 SysInit(void)
 {
+    // 打开 FPU（CP10、CP11 全权限）。CubeIDE 空工程的启动文件不会做这一步，
+    // 不打开的话，任何浮点指令都会进 HardFault
+    SCB->CPACR |= (3UL << 20) | (3UL << 22);
+    __DSB();
+    __ISB();
+
     ClockInit();
     SysTick_Config(SYS_CLK_HZ / 1000U);   // 1 ms 中断一次
 }

@@ -30,7 +30,7 @@ enum {
 void ServoInit(void);                                        // 初始化 PWM，所有舵机先不输出
 void ServoManager(void);                                     // 主循环里每圈调用
 
-void ServoStartStaggered(void);                              // 每 80 ms 打开一路输出，避免 10 个舵机同时启动的电流冲击
+void ServoStartStaggered(void);                              // 每 150 ms 打开一路输出，避免 10 个舵机同时启动的电流冲击
 uint8_t ServoAllStarted(void);
 
 void ServoMoveTo(uint8_t id, int16_t angle_d, uint16_t dur_ms);         // 在 dur_ms 内平滑转到 angle_d（0.1°），dur_ms = 0 直接跳过去
