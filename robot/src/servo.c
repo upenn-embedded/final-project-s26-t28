@@ -17,20 +17,20 @@ typedef struct {
     uint16_t max_us;
 } ServoCal;
 
-// ======== 标定表（2026-11-24 第二次实测，直接在站立姿态下标定）========
+// ======== 标定表（2026-11-30 第三次实测：舵盘全部重装后，在站立姿态下标定）========
 // 站立姿态（角度 0）= 大腿斜 45° 朝四个角伸出、小腿竖直。下面的 center_us 就是这个姿态时的实测脉宽。
-// 上一版（2026-11-21）：1794 1420 1151 1463 1317 1524 1380 1519（舵盘重装后作废）
+// 上一版（2026-11-24）：1316 1486 1276 1519 1234 1485 1610 1394（舵盘重装后作废）
 // 方向 dir：髋 + = 脚往前，左侧 -1、右侧 +1（前后腿相同）；膝 + = 小腿往外上方收；实测 FL -1、FR +1、RL +1、RR -1（趴下时四条小腿都往外上方抬）。
 // 重新标定的方法：按 A 站立，按 Y 进标定模式，把每个关节调到站立位置，按 Y 退出时串口会打印 8 个脉宽，填到这里。
 static const ServoCal servo_cal[SERVO_COUNT] = {
-    {1316, -1, 600, 2400},   // FL_HIP
-    {1486, -1, 500, 2400},   // FL_KNEE（招手时要抬到最高，下限放到舵机极限 500 µs）
-    {1276, +1, 600, 2400},   // FR_HIP
-    {1519, +1, 600, 2400},   // FR_KNEE
-    {1234, -1, 600, 2400},   // RL_HIP
-    {1485, +1, 600, 2400},   // RL_KNEE
-    {1610, +1, 600, 2400},   // RR_HIP（11-24 换了新舵机后重新标定）
-    {1394, -1, 600, 2400},   // RR_KNEE
+    {1057, -1, 600, 2400},   // FL_HIP
+    {1968, -1, 500, 2400},   // FL_KNEE（招手时要抬到最高，下限放到舵机极限 500 µs）
+    {1924, +1, 600, 2400},   // FR_HIP
+    { 958, +1, 600, 2400},   // FR_KNEE
+    {1949, -1, 600, 2400},   // RL_HIP
+    {1011, +1, 600, 2400},   // RL_KNEE
+    {1182, +1, 600, 2400},   // RR_HIP
+    {1902, -1, 600, 2400},   // RR_KNEE
     {1500, +1, 600, 2400},   // FEED（coilgun 舵机，未标定）
     {1500, +1, 600, 2400},   // RELEASE（备用）
 };
@@ -55,6 +55,7 @@ static ServoState sv[SERVO_COUNT];
 static uint8_t stagger_next = SERVO_COUNT;   // 下一个要打开的舵机，= SERVO_COUNT 表示没有在逐个上电
 static uint32_t stagger_t = 0;
 static uint32_t update_t = 0;
+static uint8_t hold = 0;                     // 1 = ServoHoldAll 之后，忽略角度命令（标定模式的直接给脉宽仍然有效）
 
 static uint16_t
 AngleToPulse(uint8_t id, int16_t angle_d)
@@ -136,6 +137,9 @@ ServoMoveTo(uint8_t id, int16_t angle_d, uint16_t dur_ms)
     if (id >= SERVO_COUNT) {
         return;
     }
+    if (hold) {
+        return;
+    }
     ServoState *s = &sv[id];
     if (s->raw) {   // 从标定模式回来：用当前脉宽反算角度作为起点
         s->raw = 0;
@@ -205,6 +209,15 @@ ServoSetRawUs(uint8_t id, uint16_t pulse_us)
     sv[id].busy = 0;
     sv[id].pulse = pulse_us;
     PwmSetPulse(id, pulse_us);
+}
+
+void
+ServoHoldAll(uint16_t pulse_us)
+{
+    for (uint8_t i = 0; i < SERVO_COUNT; i++) {
+        ServoSetRawUs(i, pulse_us);
+    }
+    hold = 1;
 }
 
 int16_t

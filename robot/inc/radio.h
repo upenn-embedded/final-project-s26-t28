@@ -40,5 +40,6 @@ void RadioGetInput(RadioInput *in);       // 断线时返回全 0
 uint16_t RadioTakePressed(void);          // 上次读取以来新按下的键（上升沿），读取后清除
 uint8_t RadioTakeDpadPressed(void);       // 同上，方向键
 void RadioGetStats(RadioStats *st);
+uint16_t RadioTailMm(void);               // 尾部 US-100 距离（mm，ESP32 测的），无效或 ESP32 断开时为 0
 
 #endif

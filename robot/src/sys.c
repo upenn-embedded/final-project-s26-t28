@@ -70,9 +70,16 @@ SysMillis(void)
     return ms_count;   // 32 位读取是原子的
 }
 
-// SysTick 中断：只计数
+// 每 1 ms 在 SysTick 中断里调用一次的钩子，默认什么都不做；coilgun.c 用它给发射计时（不阻塞主循环）
+__attribute__((weak)) void
+SysTickHook(void)
+{
+}
+
+// SysTick 中断：计数，然后调用钩子
 void
 SysTick_Handler(void)
 {
     ms_count++;
+    SysTickHook();
 }

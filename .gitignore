@@ -32,10 +32,20 @@ desktop.ini
 ~$*
 *.swp
 
-# ---------- 第三方参考资料：只留在本地，不进仓库 ----------
-# 参考套件、公司代码、课程手册等放在 reference/ 下
+# ---------- 第三方参考资料（ST / ARM 官方包）：只留在本地，不进仓库 ----------
 reference/
 
 # Generated audio clips (may contain copyrighted audio, keep local only)
 robot/src/audio_song_data.c
 robot/src/audio_*_data.c
+sound/song.wav
+sound/audio_*_data.c
+sound/purr.wav
+sound/happy_yip.wav
+sound/bark.wav
+sound/hachimi_hello.wav
+# 语音素材，只放本地
+sound/*.mp3
+sound/曼波波.wav
+sound/哈基米模式摸下巴.wav
+sound/*.m4a

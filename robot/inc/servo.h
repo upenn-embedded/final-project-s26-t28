@@ -39,6 +39,7 @@ void ServoStopAll(void);                                     // 所有舵机停�
 uint8_t ServoIsBusy(uint8_t id);
 uint8_t ServoAnyLegBusy(void);
 
+void ServoHoldAll(uint16_t pulse_us);                       // 所有舵机固定在这个脉宽，之后的角度命令（站坐趴、走路、招手）都不执行，标定模式仍能调（装舵盘、重新标定用）
 void ServoSetRawUs(uint8_t id, uint16_t pulse_us);           // 标定用：直接给脉宽，不经过角度换算
 int16_t ServoGetAngle(uint8_t id);                           // 当前角度（0.1°）
 uint16_t ServoGetPulse(uint8_t id);                          // 当前脉宽（µs）

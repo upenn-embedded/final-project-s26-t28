@@ -21,9 +21,33 @@ DebugInit(uint32_t baud)
     LPUART1->CR1 = USART_CR1_TE | USART_CR1_RE | USART_CR1_UE;
 }
 
+static uint8_t mute = 0;
+
+void
+DebugSetMute(uint8_t on)
+{
+    mute = on;
+}
+
+uint8_t
+DebugGetc(uint8_t *c)
+{
+    if (LPUART1->ISR & USART_ISR_ORE) {
+        LPUART1->ICR = USART_ICR_ORECF;   // 溢出了就清掉，不然收不到新字节
+    }
+    if (!(LPUART1->ISR & USART_ISR_RXNE_RXFNE)) {
+        return 0;
+    }
+    *c = (uint8_t) LPUART1->RDR;
+    return 1;
+}
+
 static void
 PutChar(char c)
 {
+    if (mute) {
+        return;
+    }
     while ((LPUART1->ISR & USART_ISR_TXE_TXFNF) == 0) {
     }
     LPUART1->TDR = (uint8_t) c;

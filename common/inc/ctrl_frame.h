@@ -1,7 +1,7 @@
 // ctrl_frame.h：ESP32 蓝牙桥发给 NUCLEO 的遥控数据帧格式
 // 两块板子共用这一份定义，改格式时两边必须一起改。
 //
-// 一帧 21 字节，50 Hz（每 20 ms 一帧），115200 8N1，ESP32 GPIO17 (TX) -> NUCLEO PC5 (USART1_RX)
+// 一帧 23 字节，50 Hz（每 20 ms 一帧），115200 8N1，ESP32 GPIO17 (TX) -> NUCLEO PC5 (USART1_RX)
 //
 //  字节   内容
 //  0..1   帧头 0xAA 0x55
@@ -12,9 +12,10 @@
 //  7      misc 键（Xbox 键、View、Menu）
 //  8..15  lx ly rx ry，int16 小端，范围约 -512..511，向上推时 y 为负
 //  16..19 brake throttle，uint16 小端，扳机模拟量 0..1023
-//  20     校验：第 2 到 19 字节逐个异或
+//  20..21 尾部 US-100 距离（mm），uint16 小端，0 = 无效（12-03 新加，US-100 接在 ESP32 上）
+//  22     校验：第 2 到 21 字节逐个异或
 //
-// 手柄未连接时 ESP32 仍按 50 Hz 发帧，status = 0，其余字段全为 0。
+// 手柄未连接时 ESP32 仍按 50 Hz 发帧，status bit0 = 0，手柄字段全为 0；尾部距离照常填。
 
 #ifndef CTRL_FRAME_H
 #define CTRL_FRAME_H
@@ -23,7 +24,7 @@
 
 #define CTRL_FRAME_HEAD0      0xAA
 #define CTRL_FRAME_HEAD1      0x55
-#define CTRL_FRAME_LEN        21
+#define CTRL_FRAME_LEN        23
 #define CTRL_FRAME_PERIOD_MS  20
 #define CTRL_FRAME_BAUD       115200
 
@@ -39,9 +40,11 @@
 #define CTRL_IDX_RY           14
 #define CTRL_IDX_BRAKE        16
 #define CTRL_IDX_THROTTLE     18
-#define CTRL_IDX_XOR          20
+#define CTRL_IDX_TAIL_MM      20
+#define CTRL_IDX_XOR          22
 
 #define CTRL_STATUS_CONNECTED 0x01
+#define CTRL_STATUS_TAIL_OK   0x02   // 尾部 US-100 最近一次测距有效
 
 // buttons：Bluepad32 按按键的位置编号，下面写的是 Xbox 手柄上的名字
 #define CTRL_BTN_A            0x0001   // 下
@@ -61,7 +64,7 @@
 #define CTRL_DPAD_RIGHT       0x04
 #define CTRL_DPAD_LEFT        0x08
 
-// 第 2 到 19 字节异或，结果应等于第 20 字节
+// 第 2 到 21 字节异或，结果应等于第 22 字节
 static inline uint8_t
 CtrlFrameXor(const uint8_t *f)
 {

@@ -25,6 +25,7 @@ static int16_t raw_lx, raw_ly, raw_rx, raw_ry;
 static uint16_t cur_buttons, prev_buttons, pressed_acc;
 static uint8_t cur_dpad, prev_dpad, dpad_acc;
 static uint16_t cur_brake, cur_throttle;
+static uint16_t tail_mm = 0;     // 尾部 US-100 距离（mm），0 = 无效；ESP32 测好放在帧里发过来
 
 static int16_t center[4];           // lx ly rx ry 的中点
 static int32_t cal_sum[4];
@@ -101,6 +102,7 @@ HandleFrame(void)
     raw_ry = CtrlGet16(&frame[CTRL_IDX_RY]);
     cur_brake = (uint16_t) CtrlGet16(&frame[CTRL_IDX_BRAKE]);
     cur_throttle = (uint16_t) CtrlGet16(&frame[CTRL_IDX_THROTTLE]);
+    tail_mm = (frame[CTRL_IDX_STATUS] & CTRL_STATUS_TAIL_OK) ? (uint16_t) CtrlGet16(&frame[CTRL_IDX_TAIL_MM]) : 0;
 
     if (!pad_connected) {
         cur_buttons = 0;
@@ -233,4 +235,13 @@ void
 RadioGetStats(RadioStats *st)
 {
     *st = stats;
+}
+
+uint16_t
+RadioTailMm(void)
+{
+    if (!have_frame || SysMillis() - last_ok_ms > RADIO_TIMEOUT_MS) {
+        return 0;   // ESP32 没在发帧：距离当作无效
+    }
+    return tail_mm;
 }

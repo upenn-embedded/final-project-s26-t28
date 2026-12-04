@@ -6,7 +6,7 @@
 #include "stm32g4xx.h"
 #include "sys.h"
 
-#define PIN_DC       14U
+#define PIN_DC       10U   // PB10（原来是 PB14，PB14 让给 SD 卡的 MISO）
 #define PIN_RST      2U
 #define PIN_CS_LEFT  12U
 #define PIN_CS_RIGHT 1U
@@ -237,7 +237,7 @@ const char *
 FaceLcdPinTest(int which)
 {
     static const uint8_t pins[6] = {PIN_SCK, PIN_MOSI, PIN_DC, PIN_RST, PIN_CS_LEFT, PIN_CS_RIGHT};
-    static const char *const names[6] = {"SCK PB13 (CN10-30)", "SDA/MOSI PB15 (CN10-26)", "DC PB14 (CN10-28)", "RST PB2 (CN10-22)", "CS left PB12 (CN10-16)", "CS right PB1 (CN10-24)"};
+    static const char *const names[6] = {"SCK PB13 (CN10-30)", "SDA/MOSI PB15 (CN10-26)", "DC PB10 (CN10-25)", "RST PB2 (CN10-22)", "CS left PB12 (CN10-16)", "CS right PB1 (CN10-24)"};
     RCC->AHB2ENR |= RCC_AHB2ENR_GPIOBEN;
     SPI2->CR1 &= ~SPI_CR1_SPE;
     for (uint8_t i = 0; i < 6; i++) {

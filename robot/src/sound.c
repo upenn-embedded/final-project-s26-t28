@@ -1,6 +1,6 @@
 // sound.c：DAC + TIM6 + DMA 播放 8 位音频，寄存器直接操作
 //
-// 数据通路：Flash 音频 →（主循环补数据、乘音量）→ RAM 环形缓冲 →（DMA1 通道 1，TIM6 触发）→ DAC1_DHR8R1 → PA4
+// 数据通路：Flash 音频或 SD 卡上的 WAV →（主循环补数据、乘音量）→ RAM 环形缓冲 →（DMA1 通道 1，TIM6 触发）→ DAC1_DHR8R1 → PA4
 // DAC 不用触发（TEN1 = 0）：DMA 一写进 DHR8R1，下一个时钟就输出。
 // DMA 请求来源 = TIM6_UP（DMAMUX 请求号 8，RM0440 表 93）。
 
@@ -14,14 +14,11 @@
 #define SILENCE       128U
 #define TIMER_CLK_HZ  170000000UL
 
-// 没有生成音频数据文件时的默认值（弱定义，audio_song_data.c 里的正式定义会覆盖它）
-__attribute__((weak)) const uint8_t audio_song[1] = {SILENCE};
-__attribute__((weak)) const uint32_t audio_song_len = 0;
-
 static uint8_t buf[BUF_LEN];
 static const uint8_t *clip_data;
 static uint32_t clip_len;
 static uint32_t clip_pos;      // 下一个要放进缓冲区的样本
+static SoundReader stream_read; // 不为 0 = 从 SD 卡边读边放（clip_data 不用）
 static uint8_t playing;
 static uint8_t tail_halves;    // 音频放完后再放几个半缓冲的静音，然后停
 static uint16_t volume = 256;
@@ -37,13 +34,29 @@ AmpEnable(uint8_t on)
 static void
 Fill(uint8_t *dst)
 {
-    for (uint16_t i = 0; i < HALF; i++) {
-        uint8_t s = SILENCE;
-        if (clip_pos < clip_len) {
-            int32_t v = ((int32_t) clip_data[clip_pos++] - (int32_t) SILENCE) * volume / 256;
-            s = (uint8_t) (v + (int32_t) SILENCE);
+    uint16_t n = 0;
+    if (clip_pos < clip_len) {
+        uint32_t left = clip_len - clip_pos;
+        uint16_t want = (left < HALF) ? (uint16_t) left : HALF;
+        if (stream_read) {
+            n = stream_read(dst, want);   // 从 SD 卡读（读失败就提前结束）
+            if (n < want) {
+                clip_len = clip_pos + n;
+            }
+        } else {
+            for (uint16_t i = 0; i < want; i++) {
+                dst[i] = clip_data[clip_pos + i];
+            }
+            n = want;
         }
-        dst[i] = s;
+        clip_pos += n;
+    }
+    for (uint16_t i = 0; i < n; i++) {
+        int32_t v = ((int32_t) dst[i] - (int32_t) SILENCE) * volume / 256;
+        dst[i] = (uint8_t) (v + (int32_t) SILENCE);
+    }
+    for (uint16_t i = n; i < HALF; i++) {
+        dst[i] = SILENCE;
     }
 }
 
@@ -105,6 +118,8 @@ SoundStop(void)
     playing = 0;
 }
 
+static uint8_t Start(void);
+
 uint8_t
 SoundPlay(const uint8_t *clip, uint32_t len)
 {
@@ -113,7 +128,27 @@ SoundPlay(const uint8_t *clip, uint32_t len)
     }
     SoundStop();
     clip_data = clip;
+    stream_read = 0;
     clip_len = len;
+    return Start();
+}
+
+uint8_t
+SoundPlayStream(uint32_t len, SoundReader reader)
+{
+    if (reader == 0 || len == 0) {
+        return 0;
+    }
+    SoundStop();
+    clip_data = 0;
+    stream_read = reader;
+    clip_len = len;
+    return Start();
+}
+
+static uint8_t
+Start(void)
+{
     clip_pos = 0;
     tail_halves = 0;
     stats.played = 0;

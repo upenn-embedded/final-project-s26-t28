@@ -8,7 +8,7 @@ This week we connected the full control path for one servo: an Xbox controller d
 Xbox controller --Bluetooth--> ESP32 (Bluepad32) --UART 115200--> NUCLEO-G474RE --PWM 50 Hz--> SG92R servo
 ```
 
-- **ESP32 bridge:** runs Bluepad32 to read the controller. Every 20 ms it sends a 21-byte frame (header `AA 55`, sequence number, connection status, buttons, sticks, triggers, XOR checksum). The frame format is in `common/inc/ctrl_frame.h`.
+- **ESP32 bridge:** runs Bluepad32 to read the controller. Every 20 ms it sends one fixed-length frame (header `AA 55`, sequence number, connection status, buttons, sticks, triggers, XOR checksum; 21 bytes at the time of this demo, 23 bytes now that the tail distance was added). The frame format is in `common/inc/ctrl_frame.h`.
 - **NUCLEO receiver:** USART1 (PC5) receives bytes in an interrupt into a ring buffer. The main loop finds the frame header, checks the checksum, centers the sticks and applies a dead zone.
 - **Link safety:** if no valid frame arrives for 200 ms, or the controller disconnects, the servo holds its position.
 - **Servo output:** TIM1 generates a 50 Hz PWM with 1 µs resolution. A pulse of 1500 µs is the center position.
@@ -36,7 +36,7 @@ The angle is limited to ±80° from center.
 ## Files
 
 - `robot/demo/joystick_servo_demo.c`: demo main program. Build it in place of `robot/src/main.c`, together with the `sys`, `pwm`, `servo`, `usart1`, `radio` and `debug` modules.
-- `remote/arduino_test/bp32_uart_test/`: ESP32 bridge sketch.
+- `remote/esp32_bridge/`: ESP32 bridge sketch.
 
 ## Status
 

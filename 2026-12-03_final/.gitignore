@@ -1,0 +1,51 @@
+# ---------- 编译产物 / Build outputs ----------
+[Dd]ebug/
+[Rr]elease/
+build/
+*.o
+*.d
+*.su
+*.elf
+*.axf
+*.bin
+*.hex
+*.map
+*.lst
+*.list
+
+# STM32CubeIDE / Eclipse
+.metadata/
+*.launch.bak
+
+# Keil MDK
+Objects/
+Listings/
+*.uvguix.*
+*.uvoptx
+*.dep
+*.crf
+
+# ---------- 系统和编辑器临时文件 ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
+*.swp
+
+# ---------- 第三方参考资料（ST / ARM 官方包）：只留在本地，不进仓库 ----------
+reference/
+
+# Generated audio clips (may contain copyrighted audio, keep local only)
+robot/src/audio_song_data.c
+robot/src/audio_*_data.c
+sound/song.wav
+sound/audio_*_data.c
+sound/purr.wav
+sound/happy_yip.wav
+sound/bark.wav
+sound/hachimi_hello.wav
+# 语音素材，只放本地
+sound/*.mp3
+sound/曼波波.wav
+sound/哈基米模式摸下巴.wav
+sound/*.m4a
