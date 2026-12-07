@@ -6,6 +6,25 @@ Zhenyu Liu, Tiebing Tang, and Jincheng Xie
 
 Dog X walks forward, reverses, and turns under Switch controller input. Its two LCD eyes change expression with its posture. Petting it produces a happy face and a tail wag, and lifting it triggers a struggling motion.
 
+## Demo
+
+<video controls playsinline preload="metadata" width="360" style="max-width: 100%; height: auto;" poster="./docs/demo/dogx-front.jpg">
+  <source src="./docs/demo/dogx-demo.mp4" type="video/mp4">
+</video>
+
+[Watch the full demo (1 min 15 s)](https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4) · [Jump to voice control (0:16–0:30)](https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=16,30). Turn on the sound to hear the stand and sit commands and Dog X's bark.
+
+### Hardware photos
+
+| | |
+|---|---|
+| ![Dog X with both LCD eyes lit and the Switch controller in front](docs/demo/dogx-front.jpg) | ![Open chassis with the circuit boards and wiring exposed](docs/demo/dogx-open-chassis.jpg) |
+| **Assembled robot.** Both LCDs show the happy expression. | **Inside the chassis.** Removing the cover exposes the boards and wiring. |
+| ![Side view of the hip and knee servos](docs/demo/dogx-side.jpg) | ![Opposite side of the robot with the leg linkages visible](docs/demo/dogx-opposite-side.jpg) |
+| **Leg assembly.** The hip and knee servos drive the leg links. | **Opposite side.** The electronics sit between the two pairs of legs. |
+| ![Rear view of the chassis, legs, and wiring](docs/demo/dogx-rear.jpg) | ![Soldered prototyping board with headers and two capacitors](docs/demo/dogx-prototype-board.jpg) |
+| **Rear view.** Wiring runs from the chassis to the leg joints. | **Prototyping board.** Headers, plug-in modules, and capacitors are visible before installation. |
+
 ## System and firmware
 
 ![Switch controller to ESP32 over Bluetooth, then UART to STM32 controlling eight leg servos and two LCDs. Sensor interfaces and power paths are shown below.](docs/dogx-system.png)
@@ -43,7 +62,7 @@ Dog X walks forward, reverses, and turns under Switch controller input. Its two 
 
 The final build added pickup and acoustic wake-up (SRS-07/08) and retired light-triggered sleep/wake (SRS-05). The photoresistor was omitted. [Original proposal and IDs](https://github.com/upenn-embedded/final-project-s26-t28/blob/6fe2fd8ae92c8ab0178cecf1ac59cf7c016fec58/README.md).
 
-**Validation evidence.** The final report requires quantified results and evidence for at least three HRS and three SRS. A timestamped video, measurement log, or instrument capture can support several IDs when each result is identified. The team observations below have no attached recordings.
+**Validation evidence.** The [demo and hardware photos](#demo) show both eye displays operating, the leg assemblies, and the robot responding to voice commands. The final report requires quantified results and evidence for at least three HRS and three SRS. Battery-voltage measurements and the one-eye-at-a-time refresh test are still pending.
 
 ## Seven course requirements
 
