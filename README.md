@@ -4,6 +4,8 @@
 
 Zhenyu Liu, Tiebing Tang, and Jincheng Xie
 
+![Dog X on the lab bench beside its Switch controller, with both LCD eyes lit and the front ultrasonic sensor visible.](docs/demo/dogx-overview.jpg)
+
 Dog X walks forward, reverses, and turns under Switch controller input. Its two LCD eyes change expression with its posture. Petting it produces a happy face and a tail wag, and lifting it triggers a struggling motion.
 
 ## Demo
