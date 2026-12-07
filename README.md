@@ -15,6 +15,10 @@ Dog X walks forward, reverses, and turns under Switch controller input. Its two 
 1. **Receive a command.** The USART1 interrupt buffers incoming bytes. `RadioManager()` passes them to `ParseByte()` to reconstruct the controller frame. [Open the receive loop](https://github.com/upenn-embedded/final-project-s26-t28/blob/6fe2fd8ae92c8ab0178cecf1ac59cf7c016fec58/robot/src/radio.c#L151-L165).
 2. **Update posture and expression.** In `NormalManager()`, the sit command calls `ServoMovePose(pose_sit, …)` for the legs and `SetFace(FACE_HAPPY_SIT)` for the eyes. [Open the sit handler](https://github.com/upenn-embedded/final-project-s26-t28/blob/6fe2fd8ae92c8ab0178cecf1ac59cf7c016fec58/robot/src/main.c#L220-L224).
 
+## Exploded view
+
+![Exploded view of Dog X with labeled frame, mounts, electronics, and legs](docs/dogx-exploded-view.jpg)
+
 ## Hardware requirements (HRS)
 
 | ID | Requirement | Verification and evidence |
