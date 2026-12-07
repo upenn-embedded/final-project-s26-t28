@@ -42,27 +42,41 @@ Dog X walks forward, reverses, and turns under Switch controller input. Its two 
 
 | ID | Requirement | Verification and evidence |
 |---|---|---|
-| HRS-01 | **Leg joints.** Each of the four legs shall have one hip servo and one knee servo. | The assembled robot has four hips and four knees. Identify all eight joints on the robot. |
-| HRS-02 | **Battery sensing.** A voltage divider shall feed a scaled battery voltage to PA0 / ADC1. | Divider wiring is confirmed. Meter voltage and the ADC-derived battery voltage have yet to be recorded. |
-| HRS-03 | **Sensor interfaces.** The STM32 shall read touch over GPIO, the IMU over I²C, and range over UART. | The December 1 firmware contains all three drivers. Petting, lifting, and obstacle detection produced responses on the robot. |
-| HRS-04 | **Independent LCDs.** The two eye LCDs shall share SPI2 and have separate chip selects. | Both eyes display expressions. Separate chip selects are present in the driver. A one-eye-at-a-time refresh test is pending. |
-| HRS-05 | **Wireless control link.** The ESP32 shall relay Switch controller input to the STM32 over UART. | With the controller paired, the team commanded forward and reverse. Dog X moved in both directions. |
-| HRS-06 | **Power supply.** A buck converter shall supply a nominal 5 V to the leg servos and LCDs from the 7.2 V nominal battery. | Legs and eyes operated on battery power. Rail voltages at rest and during walking are pending. |
+| HRS-01 | **Leg joints.** Each of the four legs shall have one hip servo and one knee servo. | The [side view](docs/demo/dogx-side.jpg) and [opposite side view](docs/demo/dogx-opposite-side.jpg) show the hip and knee assemblies. [0:45–0:47.5][clip-walk] shows them moving under load as Dog X walks forward. |
+| HRS-02 | **Battery sensing.** A voltage divider shall feed a scaled battery voltage to PA0 / ADC1. | At [0:37][clip-battery], the left LCD shows a battery icon and the right LCD shows the estimated charge as a percentage. The display uses the [ADC-derived estimate][battery-estimate]. We did not record a simultaneous meter reading to check voltage accuracy. |
+| HRS-03 | **Sensor interfaces.** The STM32 shall read touch over GPIO, the IMU over I²C, and range over UART. | The firmware contains all three drivers. [0:50–0:56][clip-pet] shows the touch response and [1:02–1:08][clip-lift] shows the pickup response. The team also observed obstacle detection. Bus-level verification still requires signal captures or sensor logs. |
+| HRS-04 | **Independent LCDs.** The two eye LCDs shall share SPI2 and have separate chip selects. | **Independent display control passed.** At [0:37][clip-battery], the left LCD shows a battery icon while the right LCD shows a percentage. At [0:51.5][clip-eyes], the pink cheek marks appear on opposite sides. The firmware [mirrors the marks for each eye][eye-renderer] and [selects one LCD per SPI2 transfer][eye-select] using PB12 and PB1 as chip selects. |
+| HRS-05 | **Wireless control link.** The ESP32 shall relay Switch controller input to the STM32 over UART. | **End-to-end control passed.** We used the paired Switch controller to command forward and reverse. Dog X moved in the requested direction for both commands. The [video at 0:45–0:47.5][clip-walk] shows forward motion. The [bridge documentation](remote/README.md) describes how controller inputs reach the STM32. |
+| HRS-06 | **Power supply.** A buck converter shall supply a nominal 5 V to the leg servos and LCDs from the 7.2 V nominal battery. | **Battery-powered operation passed.** With the battery connected through the buck converter, the leg servos moved the robot and both LCDs displayed eyes during walking. The [video at 0:45–0:47.5][clip-walk] shows both loads operating together. The converter output has a 5 V design target. We did not record a voltage measurement under load. |
 
 ## Software requirements (SRS)
 
 | ID | Requirement | Verification and evidence |
 |---|---|---|
-| SRS-01 | **Directional movement.** Dog X shall walk forward, reverse, and turn in response to directional input. | All three movements were observed. Show the joystick and the robot in the same frame. |
-| SRS-02 | **Pose and expression.** A pose command shall select the matching leg posture and eye expression. | Changing buttons changed both outputs on the robot. For the sit command, the firmware selects the seated pose and happy eyes in the same branch. |
-| SRS-03 | **Obstacle detection.** The firmware shall detect a forward obstacle from the ultrasonic range reading. | Detection was observed. To quantify range accuracy, compare the reported millimeters with two known distances. |
-| SRS-04 | **Petting response.** A touch shall trigger happy eyes and a tail wag. | The team observed both responses to a touch. Frame the eyes and tail together. |
-| SRS-07 | **Pickup response.** Lifting Dog X from rest shall trigger its struggling motion. | Lifting the robot triggered the motion. Demonstrate this with the controller untouched. |
-| SRS-08 | **Acoustic wake-up.** Dog X shall wake on a supported voice cue or an imitated bark. | The team reports both wake-up methods work. Demonstrate each from the same pre-wake state. |
+| SRS-01 | **Directional movement.** Dog X shall walk forward, reverse, and turn in response to directional input. | At [0:45–0:47.5][clip-walk], Dog X takes steps toward the camera. The team observed reverse and turning separately. |
+| SRS-02 | **Pose and expression.** A pose command shall select the matching leg posture and eye expression. | The [0:16–0:30 voice test][clip-voice] demonstrates commanded standing and sitting. Both eye displays change expression, and Dog X barks in response. The team also observed posture and eye changes with controller buttons. |
+| SRS-03 | **Obstacle detection.** The firmware shall detect a forward obstacle from the ultrasonic range reading. | At [0:10–0:14.5][clip-hand], a hand approaches the front sensor and the eyes widen. The team observed obstacle detection. Confirming the ultrasonic trigger in this recording would require a synchronized range reading. |
+| SRS-04 | **Petting response.** A touch shall trigger happy eyes and a tail wag. | At [0:50–0:56][clip-pet], the demonstrator touches Dog X's head and both eyes change to smiling arcs. The team observed the tail wag in person. The tail is out of view here. |
+| SRS-06 | **Electromagnetic launcher.** [Original SRS-06 specification](docs/requirements_validation.csv). | The team identified one launch in the [1:10–1:15 demo segment][clip-launch]. Full verification of SRS-06 remains pending. |
+| SRS-07 | **Pickup response.** Lifting Dog X from rest shall trigger its struggling motion. | **Pickup response observed.** At [1:02][clip-lift], Dog X is lifted from rest. Its legs paddle while it is held, and it returns to the bench by 1:08. The STM32 [uses IMU acceleration, angular velocity, and tilt to enter the paddling state][pickup-detection]. |
+| SRS-08 | **Acoustic wake-up.** Dog X shall wake on a supported voice cue or an imitated bark. | The team reports both wake-up methods work. [0:16–0:30][clip-voice] demonstrates spoken commands and Dog X's bark in reply. A transition from sleep after a voice cue or an imitated bark still needs a recording. |
+
+[clip-hand]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=10,14.5
+[clip-voice]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=16,30
+[clip-battery]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=37,39
+[battery-estimate]: https://github.com/upenn-embedded/final-project-s26-t28/blob/e1aef89712450f1424bc60dcbfe548a123cc92da/robot/src/battery.c#L83-L121
+[clip-walk]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=45,47.5
+[clip-pet]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=50,56
+[clip-eyes]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=51.5,53
+[eye-renderer]: https://github.com/upenn-embedded/final-project-s26-t28/blob/e1aef89712450f1424bc60dcbfe548a123cc92da/robot/src/face.c#L258-L266
+[eye-select]: https://github.com/upenn-embedded/final-project-s26-t28/blob/e1aef89712450f1424bc60dcbfe548a123cc92da/robot/src/face_lcd.c#L94-L114
+[clip-lift]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=62,68
+[pickup-detection]: https://github.com/upenn-embedded/final-project-s26-t28/blob/e1aef89712450f1424bc60dcbfe548a123cc92da/robot/src/main.c#L1229-L1278
+[clip-launch]: https://upenn-embedded.github.io/final-project-s26-t28/docs/demo/dogx-demo.mp4#t=70,75
 
 The final build added pickup and acoustic wake-up (SRS-07/08) and retired light-triggered sleep/wake (SRS-05). The photoresistor was omitted. [Original proposal and IDs](https://github.com/upenn-embedded/final-project-s26-t28/blob/6fe2fd8ae92c8ab0178cecf1ac59cf7c016fec58/README.md).
 
-**Validation evidence.** The [demo and hardware photos](#demo) show both eye displays operating, the leg assemblies, and the robot responding to voice commands. The final report requires quantified results and evidence for at least three HRS and three SRS. Battery-voltage measurements and the one-eye-at-a-time refresh test are still pending.
+**Validation summary.** Dog X has eight joints across four legs (HRS-01). At [0:37][clip-battery], the left screen showed a battery icon while the right showed the estimated charge, demonstrating battery status and independent LCD output (HRS-02/04). At [1:02][clip-lift], lifting the robot triggered the IMU-based leg-paddling response (HRS-03, SRS-07). The paired controller produced both requested directions of travel (HRS-05), and the battery powered the servos and both screens together (HRS-06). The ADC voltage comparison and measurement of the 5 V rail under load remain open.
 
 ## Seven course requirements
 
