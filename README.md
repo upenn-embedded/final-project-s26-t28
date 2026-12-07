@@ -93,3 +93,9 @@ The final build added pickup and acoustic wake-up (SRS-07/08) and retired light-
 6. **Complexity beyond Lab 3.** Eight joints, asynchronous controller input, dual-screen rendering, and several sensors share one application loop. **Live check.** Switch from walking to sitting and trace one command to both joint targets and the eyes.
 
 7. **System integration.** One battery-powered build combines the wireless bridge, controller firmware, electronics, and four-leg mechanism. **Live check.** On one boot, walk, turn, sit, pet, and lift the robot.
+
+## Conclusion
+
+We achieved most of our original goals for Dog X. We could drive it with a Switch controller, ask it to stand or sit by voice, and see it respond to touch and nearby obstacles. We also demonstrated the electromagnetic launcher. One interaction we were especially proud of was the pickup response. When we lifted Dog X, the STM32 used the IMU readings to detect the motion and make the legs paddle.
+
+Extended walking revealed a limitation that short demonstrations had missed. After repeated steps, the legs began to sag and sometimes failed to return to their starting positions. In the next revision, we would strengthen the leg assemblies and test how consistently they return to the same pose over repeated walking cycles. We would also redesign the electronics layout so the exposed prototype board fits inside the chassis, and evaluate running speech recognition on an ESP32 with a microphone to reduce the number of boards and wires.
